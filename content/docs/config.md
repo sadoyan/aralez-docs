@@ -120,6 +120,17 @@ myhost.mydomain.com:
       healthcheck: false
       servers:
         - "127.0.0.1:8001"
+    "/some/{aaa}/thing":
+      servers:
+        - "127.0.0.6:8000"
+        - "127.0.0.7:8000"
+    "/any/{bbb}/{ggg}/thing":
+      servers:
+        - "127.0.0.8:8000"
+        - "127.0.0.9:8000"
+    "png":
+      servers:
+        - "127.0.0.10:8000"
 DEFAULT:
   paths:
     "/":
@@ -148,6 +159,9 @@ DEFAULT:
 - `myhost.mydomain.com/foo` will require authentication with JWT token, signed by `266463d1-210a-4787-9a81-4aacb37a8723`.
 - Requests to `myhost.mydomain.com/foo` will be proxied to `127.0.0.4` and `127.0.0.5`.
 - Requests to `myhost.mydomain.com/.well-known/acme-challenge` will be proxied to `127.0.0.1:8001`, but healthcheks are disabled.
+- Requests to `myhost.mydomain.com/some/*/thing` will be proxied to `127.0.0.6:8000` and `127.0.0.7:8000`.
+- Requests to `myhost.mydomain.com/any/*/*/thing` will be proxied to `127.0.0.8:8000` and `127.0.0.9:8000`.
+- Requests to `myhost.mydomain.com/` with any depth with final file extension `.png` will be routed to `127.0.0.10:8000`.
 - SSL/TLS for upstreams is detected automatically, no need to set any config parameter.
     - Assuming the `127.0.0.5:8443` is SSL protected. The inner traffic will use TLS.
     - Self-signed certificates are silently accepted.
@@ -157,10 +171,17 @@ DEFAULT:
 - `DEFAULT` catch up everything else and proxy to `127.0.0.1:3000`
     - This is a special upstream and in order to do the catch-up jub it must be **DEFAULT** all capitals
 
-**Special note if healthcheks are disabled.**
+**Special notes.**
 
-Aralez internally detects upstreams TLS, H2, gRPS status during healtchecks. With disabled healtchecks `is_http2` and `is_ssl` defaults to false.
-Fix these settings manually in accordance tou your upstreams server's protocols inside `upstreams.yaml`
+- For file extension routing: 
+  - Put exact extension to configuration without slashes and dots.
+    - `php`, `jpg` are invalid. 
+    - `/php`, `/jpg`, `.php`, `.jpg` are invalid. 
+- For wildcard routing:
+  - The string inside curly brackets can be anything, but it should be **unique** for each route within entire config file.     
+- If healthcheks are disabled. 
+  - Aralez internally detects upstreams TLS, H2, gRPS status during healtchecks. With disabled healtchecks `is_http2` and `is_ssl` defaults to false.
+  Fix these settings manually in accordance tou your upstreams server's protocols inside `upstreams.yaml`
 
 **Example**
 
@@ -169,15 +190,12 @@ Fix these settings manually in accordance tou your upstreams server's protocols 
     paths:
       "/":
         healthcheck: false
-        is_http2: true
+        is_http2: true # Required for gRPC upstreams
         is_ssl: true
         servers:
           - "127.0.0.1:443"
 ```
 
-- To enable gRPC proxy set `is_http2: true` .
-
----
 Since Version v.0.86.1 upstream config can be split to multiple files. Aralez will scan `conf.d` subdirectory in configuration directory and include all `yaml` files.
 Naming of files is not matter, it just needs to have extension `.yaml` . The content of file is similar to `upstreams.yaml` file with some minor differences .
 

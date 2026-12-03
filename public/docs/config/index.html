@@ -481,6 +481,17 @@ Currently, a single master is supported, Master consensus with full RAFT impleme
 </span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">healthcheck</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">servers</span><span class="p">:</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="s2">&#34;127.0.0.1:8001&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="s2">&#34;/some/{aaa}/thing&#34;</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">servers</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="s2">&#34;127.0.0.6:8000&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="s2">&#34;127.0.0.7:8000&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="s2">&#34;/any/{bbb}/{ggg}/thing&#34;</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">servers</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="s2">&#34;127.0.0.8:8000&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="s2">&#34;127.0.0.9:8000&#34;</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="s2">&#34;png&#34;</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="nt">servers</span><span class="p">:</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span>- <span class="s2">&#34;127.0.0.10:8000&#34;</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="nt">DEFAULT</span><span class="p">:</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">  </span><span class="nt">paths</span><span class="p">:</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="s2">&#34;/&#34;</span><span class="p">:</span><span class="w">
@@ -513,6 +524,9 @@ Currently, a single master is supported, Master consensus with full RAFT impleme
 <li><code>myhost.mydomain.com/foo</code> will require authentication with JWT token, signed by <code>266463d1-210a-4787-9a81-4aacb37a8723</code>.</li>
 <li>Requests to <code>myhost.mydomain.com/foo</code> will be proxied to <code>127.0.0.4</code> and <code>127.0.0.5</code>.</li>
 <li>Requests to <code>myhost.mydomain.com/.well-known/acme-challenge</code> will be proxied to <code>127.0.0.1:8001</code>, but healthcheks are disabled.</li>
+<li>Requests to <code>myhost.mydomain.com/some/*/thing</code> will be proxied to <code>127.0.0.6:8000</code> and <code>127.0.0.7:8000</code>.</li>
+<li>Requests to <code>myhost.mydomain.com/any/*/*/thing</code> will be proxied to <code>127.0.0.8:8000</code> and <code>127.0.0.9:8000</code>.</li>
+<li>Requests to <code>myhost.mydomain.com/</code> with any depth with final file extension <code>.png</code> will be routed to <code>127.0.0.10:8000</code>.</li>
 <li>SSL/TLS for upstreams is detected automatically, no need to set any config parameter.
 <ul>
 <li>Assuming the <code>127.0.0.5:8443</code> is SSL protected. The inner traffic will use TLS.</li>
@@ -528,23 +542,40 @@ Currently, a single master is supported, Master consensus with full RAFT impleme
 </ul>
 </li>
 </ul>
-<p><strong>Special note if healthcheks are disabled.</strong></p>
-<p>Aralez internally detects upstreams TLS, H2, gRPS status during healtchecks. With disabled healtchecks <code>is_http2</code> and <code>is_ssl</code> defaults to false.
-Fix these settings manually in accordance tou your upstreams server&rsquo;s protocols inside <code>upstreams.yaml</code></p>
+<p><strong>Special notes.</strong></p>
+<ul>
+<li>For file extension routing:
+<ul>
+<li>Put exact extension to configuration without slashes and dots.
+<ul>
+<li><code>php</code>, <code>jpg</code> are invalid.</li>
+<li><code>/php</code>, <code>/jpg</code>, <code>.php</code>, <code>.jpg</code> are invalid.</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>For wildcard routing:
+<ul>
+<li>The string inside curly brackets can be anything, but it should be <strong>unique</strong> for each route within entire config file.</li>
+</ul>
+</li>
+<li>If healthcheks are disabled.
+<ul>
+<li>Aralez internally detects upstreams TLS, H2, gRPS status during healtchecks. With disabled healtchecks <code>is_http2</code> and <code>is_ssl</code> defaults to false.
+Fix these settings manually in accordance tou your upstreams server&rsquo;s protocols inside <code>upstreams.yaml</code></li>
+</ul>
+</li>
+</ul>
 <p><strong>Example</strong></p>
 <div class="highlight"><pre tabindex="0" class="chroma"><code class="language-yaml" data-lang="yaml"><span class="line"><span class="cl"><span class="w">  </span><span class="nt">www.yourdomain.com</span><span class="p">:</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">    </span><span class="nt">paths</span><span class="p">:</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">      </span><span class="s2">&#34;/&#34;</span><span class="p">:</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">healthcheck</span><span class="p">:</span><span class="w"> </span><span class="kc">false</span><span class="w">
-</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">is_http2</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
+</span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">is_http2</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w"> </span><span class="c"># Required for gRPC upstreams</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">is_ssl</span><span class="p">:</span><span class="w"> </span><span class="kc">true</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">        </span><span class="nt">servers</span><span class="p">:</span><span class="w">
 </span></span></span><span class="line"><span class="cl"><span class="w">          </span>- <span class="s2">&#34;127.0.0.1:443&#34;</span><span class="w">
-</span></span></span></code></pre></div><ul>
-<li>To enable gRPC proxy set <code>is_http2: true</code> .</li>
-</ul>
-<hr>
-<p>Since Version v.0.86.1 upstream config can be split to multiple files. Aralez will scan <code>conf.d</code> subdirectory in configuration directory and include all <code>yaml</code> files.
+</span></span></span></code></pre></div><p>Since Version v.0.86.1 upstream config can be split to multiple files. Aralez will scan <code>conf.d</code> subdirectory in configuration directory and include all <code>yaml</code> files.
 Naming of files is not matter, it just needs to have extension <code>.yaml</code> . The content of file is similar to <code>upstreams.yaml</code> file with some minor differences .</p>
 <ol>
 <li>This is per host config file , so no global parameters whould be included</li>

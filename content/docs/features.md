@@ -215,8 +215,7 @@ TLS-terminating reverse proxy with authentication for remote access.
 - PID file support.
 - Upgrade socket for zero-downtime binary upgrades and state handoffs.
 - Configurable upstream keepalive pool size.
-- Configurable TCP keepalive idle time, probe interval, and probe
-  count.
+- Configurable TCP keepalive idle time, probe interval, and probe count.
 - Optional `SO_REUSEPORT`.
 - Configurable TCP Fast Open backlog.
 
@@ -226,12 +225,9 @@ TLS-terminating reverse proxy with authentication for remote access.
 - YAML-based upstream configuration (`upstreams.yaml`).
 - File and service-discovery-based upstream providers.
 - Multiple upstream configuration files through `conf.d`.
-- Environment-variable configuration for secrets and integrations,
-  including ACME DNS credentials and master keys.
-- Designed to run standalone or as part of Nomad/Consul and Kubernetes
-  deployments.
-- Can be deployed as a self-contained proxy binary without requiring
-  plugins or sidecars for the documented built-in features.
+- Environment-variable configuration for secrets and integrations, including ACME DNS credentials and master keys.
+- Designed to run standalone or as part of Nomad/Consul and Kubernetes deployments.
+- Can be deployed as a self-contained proxy binary without requiring plugins or sidecars for the documented built-in features.
 
 ## Feature Summary
 
